@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Copiar el código común y del restaurante
+COPY common/ /app/common/
+COPY restaurant/ /app/restaurant/
+
+WORKDIR /app/restaurant
+
+# Exponer el puerto (se sobreescribe en docker-compose)
+EXPOSE 5001
+
+# Variables de entorno por defecto
+ENV HOST="::"
+ENV PORT=5001
+ENV NOMBRE=BURGER_KING
+
+# Comando para iniciar el servidor
+# Los argumentos se pasan desde docker-compose
+CMD ["python3", "server.py"]

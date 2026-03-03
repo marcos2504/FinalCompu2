@@ -7,8 +7,8 @@ import json
 
 
 # Constantes del protocolo
-BUFFER_SIZE = 4096
-ENCODING = 'utf-8'
+BUFFER_SIZE = 4096  # Tamaño del buffer de lectura por recv()
+ENCODING = 'utf-8'  # Codificación de texto
 
 
 def crear_mensaje_pedido(restaurante, mesa, items):
@@ -71,15 +71,21 @@ def parsear_mensaje(data):
 def enviar_mensaje(socket, mensaje):
     """
     Envía un mensaje por socket TCP.
-    
+
+    Usa sendall() en vez de send() para garantizar que todos los bytes
+    llegan al destino. send() puede enviar solo una parte del buffer en
+    sistemas con poca memoria o en condiciones de red saturada.
+
+    El '\n' es el delimitador de fin de mensaje definido por el protocolo.
+
     Args:
         socket: Socket TCP conectado
-        mensaje (str): Mensaje a enviar
+        mensaje (str): Mensaje JSON a enviar
     """
     try:
-        # Agregar delimitador de fin de mensaje
+        # Agregar delimitador y codificar a bytes (TCP trabaja con bytes, no str)
         data = (mensaje + '\n').encode(ENCODING)
-        socket.sendall(data)
+        socket.sendall(data)   # sendall garantiza que se envían TODOS los bytes
     except Exception as e:
         print(f"Error enviando mensaje: {e}")
         raise
@@ -88,24 +94,33 @@ def enviar_mensaje(socket, mensaje):
 def recibir_mensaje(socket):
     """
     Recibe un mensaje por socket TCP.
-    Lee hasta encontrar el delimitador '\n'.
-    
+
+    Como TCP es un protocolo de STREAM (no de mensajes), los datos pueden
+    llegar fragmentados en múltiples llamadas a recv(). Este bucle acumula
+    los fragmentos en un buffer hasta detectar el delimitador '\n', que
+    marca el fin del mensaje completo.
+
+    Casos que maneja:
+      1. Mensaje corto: llega en un solo recv()
+      2. Mensaje largo: se fragmenta en varios recv()
+      3. Conexión cerrada: recv() devuelve b'' (string vacío)
+
     Args:
         socket: Socket TCP conectado
-    
+
     Returns:
-        str: Mensaje recibido (sin el delimitador)
+        str: Mensaje JSON recibido (sin el delimitador) o None si se cerró la conexión
     """
     try:
         buffer = ""
         while True:
             chunk = socket.recv(BUFFER_SIZE).decode(ENCODING)
             if not chunk:
-                # Conexión cerrada
+                # recv() devuelve '' cuando el peer cerró la conexión (EOF)
                 return None
             buffer += chunk
             if '\n' in buffer:
-                # Encontramos el delimitador
+                # Encontramos el delimitador: tenemos un mensaje completo
                 mensaje, _ = buffer.split('\n', 1)
                 return mensaje
     except Exception as e:

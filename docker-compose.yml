@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # Servidor Mall (proxy central)
+  mall:
+    build:
+      context: .
+      dockerfile: Dockerfile.mall
+    container_name: foodcourt_mall
+    ports:
+      - "5000:5000"
+    environment:
+      HOST: "::"
+      PORT: "5000"
+      BURGER_KING_HOST: "burger_king"
+      BURGER_KING_PORT: "5001"
+      MCDONALDS_HOST: "mcdonalds"
+      MCDONALDS_PORT: "5002"
+      KFC_HOST: "kfc"
+      KFC_PORT: "5003"
+    networks:
+      - foodcourt_network
+    depends_on:
+      - burger_king
+      - mcdonalds
+      - kfc
+
+  # Restaurante Burger King
+  burger_king:
+    build:
+      context: .
+      dockerfile: Dockerfile.restaurant
+    container_name: foodcourt_burger_king
+    ports:
+      - "5001:5001"
+    environment:
+      HOST: "::"
+      PORT: "5001"
+      NOMBRE: "BURGER_KING"
+    networks:
+      - foodcourt_network
+    command: ["python3", "server.py", "--nombre", "BURGER_KING", "--port", "5001"]
+
+  # Restaurante McDonalds
+  mcdonalds:
+    build:
+      context: .
+      dockerfile: Dockerfile.restaurant
+    container_name: foodcourt_mcdonalds
+    ports:
+      - "5002:5002"
+    environment:
+      HOST: "::"
+      PORT: "5002"
+      NOMBRE: "MCDONALDS"
+    networks:
+      - foodcourt_network
+    command: ["python3", "server.py", "--nombre", "MCDONALDS", "--port", "5002"]
+
+  # Restaurante KFC
+  kfc:
+    build:
+      context: .
+      dockerfile: Dockerfile.restaurant
+    container_name: foodcourt_kfc
+    ports:
+      - "5003:5003"
+    environment:
+      HOST: "::"
+      PORT: "5003"
+      NOMBRE: "KFC"
+    networks:
+      - foodcourt_network
+    command: ["python3", "server.py", "--nombre", "KFC", "--port", "5003"]
+
+networks:
+  foodcourt_network:
+    driver: bridge

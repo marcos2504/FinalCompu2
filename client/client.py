@@ -12,22 +12,22 @@ from common.protocol import (
     recibir_mensaje,
     parsear_mensaje
 )
-from common.utils import configurar_logging
+from common.utils import configurar_logging, conectar_socket_cliente
 
 
 class Cliente:
     """Cliente que se conecta al Mall para realizar pedidos."""
     
-    def __init__(self, host='localhost', port=5000):
+    def __init__(self, host=None, port=None):
         """
         Inicializa el cliente.
         
         Args:
-            host (str): Host del servidor del Mall
-            port (int): Puerto del servidor del Mall
+            host (str): Host del servidor del Mall (usa MALL_HOST env o 'localhost')
+            port (int): Puerto del servidor del Mall (usa MALL_PORT env o 5000)
         """
-        self.host = host
-        self.port = port
+        self.host = host or os.environ.get('MALL_HOST', 'localhost')
+        self.port = port or int(os.environ.get('MALL_PORT', 5000))
         self.logger = configurar_logging('Cliente')
     
     def realizar_pedido(self, restaurante, mesa, items):
@@ -43,10 +43,9 @@ class Cliente:
             bool: True si el pedido fue exitoso, False en caso contrario
         """
         try:
-            # Crear socket TCP
+            # Crear socket TCP con soporte dual-stack (IPv4/IPv6)
             self.logger.info(f"Conectando al Mall en {self.host}:{self.port}...")
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.connect((self.host, self.port))
+            sock = conectar_socket_cliente(self.host, self.port)
             
             self.logger.info(f"Conexión establecida con el Mall")
             

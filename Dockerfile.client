@@ -1,0 +1,17 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Copiar el código común y del cliente
+COPY common/ /app/common/
+COPY client/ /app/client/
+
+WORKDIR /app/client
+
+# Variables de entorno por defecto
+ENV MALL_HOST=mall
+ENV MALL_PORT=5000
+
+# El cliente se ejecuta manualmente o con comandos específicos
+# No tiene CMD porque es interactivo
+ENTRYPOINT ["python3", "client.py"]

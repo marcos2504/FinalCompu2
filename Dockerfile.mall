@@ -1,0 +1,25 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Copiar el código común y del mall
+COPY common/ /app/common/
+COPY mall/ /app/mall/
+
+WORKDIR /app/mall
+
+# Exponer el puerto del Mall
+EXPOSE 5000
+
+# Variables de entorno por defecto
+ENV HOST="::"
+ENV PORT=5000
+ENV BURGER_KING_HOST=burger_king
+ENV BURGER_KING_PORT=5001
+ENV MCDONALDS_HOST=mcdonalds
+ENV MCDONALDS_PORT=5002
+ENV KFC_HOST=kfc
+ENV KFC_PORT=5003
+
+# Comando para iniciar el servidor
+CMD ["python3", "server.py", "--port", "5000"]
